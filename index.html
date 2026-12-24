@@ -98,16 +98,46 @@ footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292929}
 </footer>
 
 <script>
+
 function lucro(){
- const c=Number(document.getElementById('custo').value);
- const p=Number(document.getElementById('preco').value);
- const r=document.getElementById('resultado');
- if(c<0 || p<=0 || !document.getElementById('custo').value){
- r.textContent="Informe valores válidos.";return;
+ const custo = Number(document.getElementById('custo').value);
+ const extras = Number(document.getElementById('extras').value || 0);
+ const frete = Number(document.getElementById('frete').value || 0);
+ const taxa = Number(document.getElementById('taxa').value || 0);
+ const preco = Number(document.getElementById('preco').value);
+ const margem = Number(document.getElementById('margem').value || 0);
+
+ const resultado = document.getElementById('resultado');
+
+ if(!document.getElementById('custo').value ||
+    !document.getElementById('preco').value ||
+    custo < 0 || extras < 0 || frete < 0 ||
+    preco <= 0 || taxa < 0 || taxa >= 100 ||
+    margem < 0 || margem >= 100){
+   resultado.textContent = "Confira os valores informados.";
+   return;
  }
- r.textContent="Lucro por unidade: R$ "+(p-c).toFixed(2).replace('.',',')+
- "\nMargem sobre a venda: "+(((p-c)/p)*100).toFixed(1)+"%";
+
+ const total = custo + extras + frete;
+ const valorTaxa = preco * taxa / 100;
+ const lucroLiquido = preco - total - valorTaxa;
+ const margemReal = lucroLiquido / preco * 100;
+ const denominador = 1 - (taxa/100) - (margem/100);
+ const sugerido = denominador > 0 ? total / denominador : null;
+
+ const dinheiro = n => n.toLocaleString('pt-BR',{
+   style:'currency',currency:'BRL'
+ });
+
+ resultado.textContent =
+ "Custo total: "+dinheiro(total)+
+ "\nTaxa de venda: "+dinheiro(valorTaxa)+
+ "\nLucro líquido: "+dinheiro(lucroLiquido)+
+ "\nMargem real: "+margemReal.toFixed(1)+"%"+
+ "\nPreço sugerido: "+(sugerido !== null ?
+ dinheiro(sugerido) : "Meta impossível com essas taxas");
 }
+
 function anuncio(){
  const p=document.getElementById('produto').value;
  const v=document.getElementById('valor').value;
