@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>$!D BUSINESS AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#eee;font-family:Arial,sans-serif}
+header{padding:22px 7%;border-bottom:1px solid #292929;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#d6ae55}
+.logo span{color:white}
+main{max-width:1100px;margin:45px auto;padding:20px}
+h1{font-size:34px;margin-bottom:8px}
+.gold{color:#d6ae55}
+.subtitle{color:#999;margin-bottom:35px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:#151515;border:1px solid #303030;border-radius:13px;padding:22px}
+.card h3{color:#d6ae55}
+input,textarea{width:100%;padding:13px;margin:8px 0;background:#090909;color:white;border:1px solid #444;border-radius:7px}
+button{background:#d6ae55;color:#111;border:0;padding:12px 17px;border-radius:7px;font-weight:bold;cursor:pointer;margin-top:8px}
+button:hover{opacity:.85}
+.result{color:#d6ae55;white-space:pre-wrap;line-height:1.6;margin-top:15px}
+footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292929}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">$!D <span>BUSINESS AI</span></div>
+ <div class="gold">BETA 1.0</div>
+</header>
+
+<main>
+ <h1>Seu negócio. <span class="gold">Sua evolução.</span></h1>
+ <p class="subtitle">Inteligência e ferramentas para quem quer crescer.</p>
+
+ <div class="grid">
+  <section class="card">
+   <h3>💰 Calculadora de lucro</h3>
+   <label>Custo do produto (R$)</label>
+   <input id="custo" type="number" placeholder="Ex: 50">
+   <label>Preço de venda (R$)</label>
+   <input id="preco" type="number" placeholder="Ex: 80">
+   <button onclick="lucro()">Calcular lucro</button>
+   <div class="result" id="resultado"></div>
+  </section>
+
+  <section class="card">
+   <h3>📢 Gerador de anúncios</h3>
+   <label>Nome do produto</label>
+   <input id="produto" placeholder="Ex: Jogo de panelas">
+   <label>Preço de venda</label>
+   <input id="valor" placeholder="Ex: R$ 169,90">
+   <label>Características</label>
+   <textarea id="detalhes" placeholder="Descreva seu produto"></textarea>
+   <button onclick="anuncio()">Criar anúncio</button>
+   <div class="result" id="anunciogerado"></div>
+  </section>
+
+  <section class="card">
+   <h3>📦 Meu catálogo</h3>
+   <input id="nome" placeholder="Nome do produto">
+   <input id="precoProduto" type="number" placeholder="Preço em R$">
+   <button onclick="adicionar()">Adicionar produto</button>
+   <div class="result" id="catalogo"></div>
+  </section>
+
+  <section class="card">
+   <h3>🧠 Assistente de negócios</h3>
+   <p>Organize suas ideias e planeje seu crescimento.</p>
+   <textarea id="pergunta" placeholder="Ex: Como vender mais meus produtos?"></textarea>
+   <button onclick="orientar()">Enviar pergunta</button>
+   <div class="result" id="resposta"></div>
+  </section>
+ </div>
+</main>
+
+<footer>
+ $!D BUSINESS AI © 2026 · Inteligência para empreender.
+</footer>
+
+<script>
+function lucro(){
+ const c=Number(document.getElementById('custo').value);
+ const p=Number(document.getElementById('preco').value);
+ const r=document.getElementById('resultado');
+ if(c<0 || p<=0 || !document.getElementById('custo').value){
+ r.textContent="Informe valores válidos.";return;
+ }
+ r.textContent="Lucro por unidade: R$ "+(p-c).toFixed(2).replace('.',',')+
+ "\nMargem sobre a venda: "+(((p-c)/p)*100).toFixed(1)+"%";
+}
+function anuncio(){
+ const p=document.getElementById('produto').value;
+ const v=document.getElementById('valor').value;
+ const d=document.getElementById('detalhes').value;
+ if(!p || !v){alert("Preencha produto e preço.");return;}
+ document.getElementById('anunciogerado').textContent=
+ p+"\n\nQualidade e praticidade para o seu dia a dia!\n"+
+ d+"\n\nPreço: "+v+"\nEntre em contato e faça seu pedido!";
+}
+let produtos=JSON.parse(localStorage.getItem('sidProdutos')||'[]');
+function mostrar(){
+ document.getElementById('catalogo').textContent=produtos.map(
+ (p,i)=>(i+1)+". "+p.nome+" — R$ "+p.preco.toFixed(2).replace('.',',')
+ ).join("\n")||"Seus produtos aparecerão aqui.";
+}
+function adicionar(){
+ const n=document.getElementById('nome').value;
+ const p=Number(document.getElementById('precoProduto').value);
+ if(!n || p<=0){alert("Informe nome e preço.");return;}
+ produtos.push({nome:n,preco:p});
+ localStorage.setItem('sidProdutos',JSON.stringify(produtos));
+ document.getElementById('nome').value="";
+ document.getElementById('precoProduto').value="";
+ mostrar();
+}
+function orientar(){
+ const q=document.getElementById('pergunta').value.trim();
+ if(!q){alert("Escreva sua pergunta.");return;}
+ document.getElementById('resposta').textContent=
+ "Sua pergunta: "+q+
+ "\n\nEste é o espaço do assistente $!D. Na próxima etapa vamos conectar uma inteligência artificial para responder suas perguntas de verdade.";
+}
+mostrar();
+</script>
+</body>
+</html>
