@@ -91,6 +91,25 @@ footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292929}
    <div class="result" id="resposta"></div>
   </section>
  </div>
+<section class="card">
+  <h2>🏢 Perfil da empresa</h2>
+  <p>Cadastre as informações do seu negócio para a IA conhecer sua empresa.</p>
+
+  <label>Nome da empresa</label>
+  <input id="empresaNome" placeholder="Ex: Panelin">
+
+  <label>O que sua empresa vende?</label>
+  <input id="empresaProduto" placeholder="Ex: Panelas e utensílios de alumínio">
+
+  <label>Quem são seus clientes?</label>
+  <input id="empresaCliente" placeholder="Ex: Consumidores e lojistas">
+
+  <label>Qual é seu diferencial?</label>
+  <textarea id="empresaDiferencial" placeholder="Conte o que torna sua empresa especial"></textarea>
+
+  <button onclick="salvarEmpresa()">Salvar perfil</button>
+  <p id="empresaStatus"></p>
+</section>
 </main>
 
 <footer>
@@ -98,6 +117,28 @@ footer{text-align:center;padding:30px;color:#777;border-top:1px solid #292929}
 </footer>
 
 <script>
+ function salvarEmpresa() {
+  const empresa = {
+    nome: document.getElementById("empresaNome").value,
+    produto: document.getElementById("empresaProduto").value,
+    cliente: document.getElementById("empresaCliente").value,
+    diferencial: document.getElementById("empresaDiferencial").value
+  };
+
+  localStorage.setItem("sidEmpresa", JSON.stringify(empresa));
+
+  document.getElementById("empresaStatus").textContent =
+    "Perfil salvo com sucesso!";
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+  const empresa = JSON.parse(localStorage.getItem("sidEmpresa") || "{}");
+
+  document.getElementById("empresaNome").value = empresa.nome || "";
+  document.getElementById("empresaProduto").value = empresa.produto || "";
+  document.getElementById("empresaCliente").value = empresa.cliente || "";
+  document.getElementById("empresaDiferencial").value = empresa.diferencial || "";
+});
 
 function lucro(){
  const custo = Number(document.getElementById('custo').value);
