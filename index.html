@@ -163,12 +163,42 @@ function adicionar(){
  document.getElementById('precoProduto').value="";
  mostrar();
 }
-function orientar(){
- const q=document.getElementById('pergunta').value.trim();
- if(!q){alert("Escreva sua pergunta.");return;}
- document.getElementById('resposta').textContent=
- "Sua pergunta: "+q+
- "\n\nEste é o espaço do assistente $!D. Na próxima etapa vamos conectar uma inteligência artificial para responder suas perguntas de verdade.";
+
+async function orientar(){
+ const campo = document.getElementById('pergunta');
+ const resposta = document.getElementById('resposta');
+ const pergunta = campo.value.trim();
+
+ if(!pergunta){
+   alert("Escreva sua pergunta.");
+   return;
+ }
+
+ resposta.textContent = "🧠 Pensando...";
+
+ try {
+   const requisicao = await fetch("/api/chat", {
+     method: "POST",
+     headers: {
+       "Content-Type": "application/json"
+     },
+     body: JSON.stringify({
+       message: pergunta
+     })
+   });
+
+   const dados = await requisicao.json();
+
+   if(!requisicao.ok){
+     throw new Error(dados.error || "Erro ao consultar a IA.");
+   }
+
+   resposta.textContent = dados.answer;
+
+ } catch(erro) {
+   resposta.textContent =
+     "Não consegui responder agora.\n" + erro.message;
+ }
 }
 mostrar();
 </script>
