@@ -205,15 +205,52 @@ function adicionar(){
  mostrar();
 }
 
-async function orientar(){
- const campo = document.getElementById('pergunta');
- const resposta = document.getElementById('resposta');
- const pergunta = campo.value.trim();
+async function orientar() {
+  const mensagem = document.getElementById("pergunta").value;
 
- if(!pergunta){
-   alert("Escreva sua pergunta.");
-   return;
- }
+  if (!mensagem.trim()) {
+    alert("Digite sua pergunta primeiro!");
+    return;
+  }
+
+  const empresa = JSON.parse(
+    localStorage.getItem("sidEmpresa") || "{}"
+  );
+
+  const contexto = `
+    Dados da empresa:
+    Nome: ${empresa.nome || "Não informado"}
+    Produtos: ${empresa.produto || "Não informado"}
+    Clientes: ${empresa.cliente || "Não informado"}
+    Diferencial: ${empresa.diferencial || "Não informado"}
+
+    Responda considerando a realidade dessa empresa.
+    Dê orientações práticas, simples e econômicas.
+  `;
+
+  const resultado = document.getElementById("resposta");
+  resultado.textContent = "A IA está pensando...";
+
+  try {
+    const resposta = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: contexto + "\nPergunta: " + mensagem
+      })
+    });
+
+    const dados = await resposta.json();
+
+    if (!resposta.ok) {
+      throw new Error(dados.error || "Erro ao consultar a IA.");
+    }
+
+    resultado.textContent = dados.answer;
+  } catch (erro) {
+    resultado.textContent = "Não foi possível consultar a IA: " + erro.message;
+  }
+}
 
  resposta.textContent = "🧠 Pensando...";
 
